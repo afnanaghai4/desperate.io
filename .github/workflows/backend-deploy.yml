@@ -21,20 +21,37 @@ jobs:
     timeout-minutes: 15
 
     steps:
-      - name: Configure SSH
+      - name: Configure and validate SSH
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.EC2_KNOWN_HOSTS }}
+          DEPLOY_HOST: ${{ secrets.EC2_HOST }}
         run: |
+          set -euo pipefail
+          umask 077
           mkdir -p ~/.ssh
           chmod 700 ~/.ssh
-          printf '%s\n' "${{ secrets.EC2_SSH_KEY }}" > ~/.ssh/ec2_deploy_key
+          printf '%s\n' "$DEPLOY_SSH_KEY" | tr -d '\r' > ~/.ssh/ec2_deploy_key
           chmod 600 ~/.ssh/ec2_deploy_key
-          printf '%s\n' "${{ secrets.EC2_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+          if ! ssh-keygen -y -P '' -f ~/.ssh/ec2_deploy_key > ~/.ssh/ec2_deploy_key.pub; then
+            echo '::error::EC2_SSH_KEY must contain a complete private key without a passphrase.'
+            exit 1
+          fi
+          echo 'Deployment public key fingerprint (compare with the local automation public key):'
+          ssh-keygen -lf ~/.ssh/ec2_deploy_key.pub
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" | tr -d '\r' > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/known_hosts
+          : "${DEPLOY_HOST:?EC2_HOST is missing}"
+          if ! ssh-keygen -F "$DEPLOY_HOST" -f ~/.ssh/known_hosts > /dev/null; then
+            echo '::error::EC2_KNOWN_HOSTS must contain the verified host-key entry for EC2_HOST.'
+            exit 1
+          fi
 
       - name: Deploy backend
         id: deploy
         run: |
           set +e
-          ssh -i ~/.ssh/ec2_deploy_key -o StrictHostKeyChecking=yes "${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }}" <<'EOF'
+          ssh -T -o BatchMode=yes -o IdentitiesOnly=yes -i ~/.ssh/ec2_deploy_key -o StrictHostKeyChecking=yes "${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }}" <<'EOF'
             set -euo pipefail
             cd "${{ secrets.EC2_APP_DIR }}"
             TARGET_SHA="${{ github.event.workflow_run.head_sha }}"
@@ -62,7 +79,7 @@ jobs:
       - name: Verify backend health
         if: ${{ steps.deploy.outputs.deployed == 'true' }}
         run: |
-          ssh -i ~/.ssh/ec2_deploy_key -o StrictHostKeyChecking=yes "${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }}" <<'EOF'
+          ssh -T -o BatchMode=yes -o IdentitiesOnly=yes -i ~/.ssh/ec2_deploy_key -o StrictHostKeyChecking=yes "${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }}" <<'EOF'
             set -euo pipefail
             cd "${{ secrets.EC2_APP_DIR }}"
             BACKEND_PORT="$(awk -F= '$1 == "BACKEND_PORT" { print $2; exit }' .env)"
