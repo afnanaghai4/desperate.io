@@ -5,7 +5,7 @@
 Use a split deployment for the MVP:
 
 - Frontend: Vercel Hobby/free plan
-- Backend: AWS EC2 `t3.micro` in Mumbai region `ap-south-1`
+- Backend: AWS EC2 `t3.micro` in <deployment-location> region `<deployment-region>`
 - Database: PostgreSQL on the same EC2 instance initially
 - Proxy and HTTPS: Nginx with Let's Encrypt, or Caddy for simpler automatic HTTPS
 - Deployment style: Docker Compose for backend and PostgreSQL
@@ -42,7 +42,7 @@ Start with the cheapest practical deployment:
 
 ## Current Decision
 
-Proceed with frontend on Vercel and backend plus PostgreSQL on AWS EC2 `t3.micro` in Mumbai for the first deployment. This keeps cost low, uses the available AWS student/free credits, and is enough for an MVP or early demo.
+Proceed with frontend on Vercel and backend plus PostgreSQL on AWS EC2 `t3.micro` in <deployment-location> for the first deployment. This keeps cost low, uses the available AWS student/free credits, and is enough for an MVP or early demo.
 
 # PLAN
 
@@ -51,7 +51,7 @@ Proceed with frontend on Vercel and backend plus PostgreSQL on AWS EC2 `t3.micro
 Deploy the app as:
 
 - Frontend: Vercel, auto-deployed from GitHub.
-- Backend: AWS EC2 `t3.micro` in Mumbai `ap-south-1`.
+- Backend: AWS EC2 `t3.micro` in <deployment-location> `<deployment-region>`.
 - Database: PostgreSQL on the same EC2 instance for MVP.
 - CD: GitHub Actions deploys backend to EC2 after CI passes on `master`.
 - HTTPS: Use a temporary DNS hostname first, then move to a real domain/subdomain when ready.
@@ -159,7 +159,7 @@ Because there is no owned domain yet, use a temporary hostname like `<EC2_PUBLIC
    ```
 
 6. Use:
-   - Region: `ap-south-1`
+   - Region: `<deployment-region>`
    - Output: `json`
 7. Verify identity:
 
@@ -213,7 +213,7 @@ Because there is no owned domain yet, use a temporary hostname like `<EC2_PUBLIC
 
 ### 2. Create AWS EC2 Instance
 
-- Region: Mumbai `ap-south-1`.
+- Region: <deployment-location> `<deployment-region>`.
 - Instance: `t3.micro`.
 - OS: Ubuntu LTS.
 - Storage: start with 20-30 GB gp3 EBS.

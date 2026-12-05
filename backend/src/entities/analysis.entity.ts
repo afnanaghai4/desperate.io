@@ -64,6 +64,14 @@ export class Analysis {
     matchedKeywords: string[];
   } | null;
 
+  @Column({
+    type: 'jsonb',
+    nullable: true,
+    select: false,
+    comment: 'Complete JobAnalysisResponse object from AI orchestrator',
+  })
+  fullResponse: Record<string, unknown> | null;
+
   @CreateDateColumn()
   createdAt: Date;
 
