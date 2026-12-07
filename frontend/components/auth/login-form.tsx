@@ -59,6 +59,7 @@ export default function LoginForm() {
   if (isCheckingAuth) {
     return (
       <AuthCard
+        maxWidth="lg"
         title="Welcome Back!"
         subtitle="Sign in to continue to your dashboard."
       >
@@ -108,6 +109,7 @@ export default function LoginForm() {
 
   return (
     <AuthCard
+      maxWidth="lg"
       title="Welcome Back!"
       subtitle="Sign in to continue to your dashboard."
     >
