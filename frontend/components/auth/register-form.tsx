@@ -38,6 +38,7 @@ export default function RegisterForm() {
   if (isCheckingAuth) {
     return (
       <AuthCard
+        maxWidth="lg"
         title="Welcome!"
         subtitle="Sign up to get started."
       >
@@ -74,6 +75,7 @@ export default function RegisterForm() {
 
   return (
     <AuthCard
+      maxWidth="lg"
       title="Welcome!"
       subtitle="Sign up to get started."
     >
